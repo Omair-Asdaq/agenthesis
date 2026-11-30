@@ -22,6 +22,35 @@ export type ResearchPaper = {
 };
 export const papers: ResearchPaper[] = [
   {
+    slug: 'swe-sweep-autonomous-bug-discovery',
+    title: 'Coding agents can fix bugs they are handed, but rarely find them in a repository on their own.',
+    subtitle: 'SWE-sweep fills 100 repositories with thousands of real, unspecified bugs, and the best agent resolves under 5 percent of them.',
+    category: 'Evaluation',
+    tags: ['Coding agents', 'Bug discovery', 'Benchmarks', 'Long-horizon', 'Evaluation'],
+    publishedOn: '2026-11-30', paperDate: '2026-11-25',
+    authors: 'Kilian Lieret, Jeffrey Jian Ma, Rahul Kindi, Yuxiang Wei, Jeremy Ma, Sten Sootla, Parth Thakkar, Chao Beyond Zhou, Pengcheng Yin, Rui Hou, Ofir Press and John Yang',
+    source: 'https://arxiv.org/html/2611.35250v1',
+    readMinutes: 11, level: 'Advanced', accent: 'blue',
+    question: 'If an agent is shown an entire repository and told only to fix its bugs, can it find and repair the real defects without being told where they are or what they are?',
+    intuition: 'Existing coding benchmarks hand the agent a specific issue: the work of noticing that something is wrong has already been done by a person. A maintenance agent left alone must do that noticing itself, then decide which defects matter and repair several of them in one long session without breaking anything else. That shifts the hard part from writing code to scoping an unknown problem inside a large codebase.',
+    mechanism: 'SWE-sweep builds tasks from real GitHub issue and pull-request pairs. For each repository it keeps merged pull requests that link an issue, ship tests and fix a bug, then estimates each bug\'s lifetime with the SZZ algorithm and picks the single commit where the most bugs are present at once as the base commit. An agent starts from that codebase with no issue text, no bug locations and no git history or internet access, and submits one patch. A bug counts as resolved only if its hidden fail-to-pass tests pass and the repository\'s original test suite still passes. The set spans 4,068 bugs in 100 repositories and 22 languages. All models run on the mini-SWE-agent scaffold in a Docker container with 1,000 steps and 12 hours of wall-clock time.',
+    reportedResults: [
+      'Author-reported: across 7 models in 10 configurations, the best, Sol 5.6 at extra-high reasoning, resolves only 4.7 percent of bugs, at a mean 233 turns and roughly 105k output tokens per repository. Luna 5.6 at extra-high reasoning is second at 2.5 percent, and Opus 5 at extra-high reasoning reaches 1.3 percent despite the highest output-token count.',
+      'Difficulty scales with the repository. Sol 5.6 resolves 14.9 percent of bugs in repositories with fewer than 25 bugs and 2.2 percent where 75 or more are present, and 13.4 percent in repositories under 100k lines of code against 1.2 percent above 500k lines.',
+      'Discovery, not repair, is the bottleneck. On the first 20 repositories (684 bugs), giving Sol 5.6 the original issue texts raises resolution from 4.8 percent to 75.3 percent; giving only the gold-fix filenames raises it to 11.0 percent, and the edited line ranges to 19.2 percent. Running each bug in its own session with line ranges lifts Sol to 39.2 percent.',
+      'Repeated attempts help but diminish. Over the five most bug-heavy repositories, ten sequential Luna 5.6 (extra-high) runs raise resolution from 1.6 percent to 3.5 percent, while the union of ten independent runs reaches 4.1 percent. Agents also regress: 42 trajectories lose at least one previously resolved bug after a later patch change.'
+    ],
+    evidence: 'The construction pipeline starts from 704,386 candidate bugs, keeps 146,520 after an LM pre-filter, 19,470 whose patches apply, 9,057 that reproduce, and 4,068 (0.6 percent) after quality control. Bugs are retained only if a hidden test fails without the upstream fix and passes with it, the fix does not break the original suite, and tests pass on ten reruns. Discoverability is enforced three ways: three LMs must unanimously accept that the behavior is inferable from the repository, four human reviewers accept 49 of 50 sampled bugs by a three-of-four majority, and an LM agent finds a repository-defined contract for 99.95 percent of bugs. Models execute in isolated Docker containers without internet or git history, and every table entry is a mean across repositories. The dataset and harness are released under an anonymous artifact. Original arXiv v1 is dated 25 November 2026; a preprint with no venue on the record.',
+    limitations: 'The benchmark only counts bugs that were eventually reported and fixed upstream, so it necessarily undercounts the defects in each repository and cannot measure undiscovered ones; it also does not judge a bug\'s importance or difficulty. Construction relies heavily on LM judges for filtering, and while human checks sample the results, they cover only 50 bugs. A single scaffold, mini-SWE-agent, is used for the main comparison, so harness effects are not fully separated from model effects. Results are author-reported and were not independently replicated here. Finally, the numbers describe how many reference bugs each patch resolves, not whether the agent\'s extra edits are useful; a fix outside the reference set earns no credit.',
+    connections: [
+      'Complements the patch-necessity article: that work asks how much of a submitted patch is required, while SWE-sweep asks whether the agent can even find the defects worth patching in the first place.',
+      'Extends vulnerability-propagation and repository-context work: reading a repository is not the same as auditing it, and agents here inspect many files yet resolve few bugs.',
+      'For agent engineering, the useful signal is the discovery/repair split: issue text or localization hints move performance by an order of magnitude, so tools that surface candidate defects may matter more than better code editing.',
+      'Long-horizon tasks need checkpoint discipline: later edits can undo earlier fixes, which argues for preserving and re-verifying intermediate repair sets.'
+    ],
+    verdict: 'A well-built, clearly scoped benchmark that isolates an under-measured capability: finding unspecified bugs. The construction and human validation are strong, and the ablation cleanly separates discovery from repair. The headline 4.7 percent is a demanding, author-reported result rather than a verdict on coding ability, and the single-harness and report-counted-bug limitations are real.'
+  },
+  {
     slug: 'coding-agent-patch-necessity',
     title: 'A larger agent patch does not mean more of its code was unnecessary.',
     subtitle: 'A block-level replay attributes every changed line of a coding-agent patch to the step that wrote it, and finds that the extra lines are mostly tests rather than wasted code.',

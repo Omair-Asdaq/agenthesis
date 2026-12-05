@@ -97,6 +97,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .article-deck{font-size:1.22rem;color:var(--ink-soft);line-height:1.7;margin:0 0 26px}
 .article-detail{display:flex;flex-wrap:wrap;gap:10px 22px;color:var(--muted);font-size:.78rem;font-weight:650;align-items:center}
 .article-detail .pill{border-radius:999px;border:1px solid var(--border);color:var(--accent);padding:6px 11px}
+.article-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.article-tag{font-size:.72rem;font-weight:650;letter-spacing:.02em;border-radius:999px;background:var(--tag);border:1px solid var(--border);color:var(--ink-soft);padding:5px 10px}
 .article-body{padding:55px 0 75px}
 .article-body h2{font-size:1.85rem;letter-spacing:-.055em;margin:43px 0 15px}
 .article-body p,.article-body li{font-size:1.04rem;line-height:1.92;color:var(--ink-soft)}

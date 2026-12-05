@@ -22,6 +22,7 @@ const {paper} = Astro.props as {paper:ResearchPaper};
           <span>·</span>
           <span>Paper published {formatDate(paper.paperDate)}</span>
         </div>
+        <div class="article-tags">{paper.tags.map(t => <span class="article-tag">{t}</span>)}</div>
       </div>
     </div>
   </header>

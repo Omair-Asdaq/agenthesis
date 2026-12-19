@@ -22,6 +22,35 @@ export type ResearchPaper = {
 };
 export const papers: ResearchPaper[] = [
   {
+    slug: 'self-induced-livelock-in-agent-harnesses',
+    title: 'Compacting an agent\'s history can trap it in a self-induced livelock, and a monitor can stop it.',
+    subtitle: 'A study of compaction in coding-agent harnesses shows that a summary can discard a file the model still needs, and that a monitor tracking new tool calls and arguments stops the resulting loops.',
+    category: 'Reliability',
+    tags: ['Context management', 'Compaction', 'Runtime state', 'Agent harnesses', 'Coding agents'],
+    publishedOn: '2026-12-19', paperDate: '2026-12-17',
+    authors: 'Xin Xu, Yuxiang Liu, Yang Liu and Jiayu Lu',
+    source: 'https://arxiv.org/html/2612.29384v1',
+    readMinutes: 11, level: 'Advanced', accent: 'mint',
+    question: 'When a harness compacts an agent\'s conversation to save context, can the compaction itself create a loop that even a deterministic script cannot escape, and can an external monitor detect and stop it?',
+    intuition: 'A coding agent can read the right files and still never see them together, because the harness replaces older messages with a summary to shorten the conversation, and that compaction can discard a file the model needs. Reading the file again can trigger another compaction that discards a different file, so the agent keeps re-reading and re-compacting without progress. The paper calls a cycle that traps even a deterministic script a self-induced livelock, and asks both when compaction creates it and whether a monitor can stop it.',
+    mechanism: 'The authors replace the language model with a scripted agent that reads missing files and acts as soon as they are present, isolating the harness behaviour from model judgement. They derive a condition for when a summary\'s list of completed steps leaves too little space for the next step, and from harness code plus request sizes measured in a calibration run predict which settings let the script finish. They reproduce loops in six released harnesses, and test a governor that looks for new text from unseen tool calls or writes with a new combination of tool and arguments, stopping the run when no such progress appears. They also vary the compaction threshold in the pi harness around the size estimate recorded after the script\'s last read, and classify issue reports across 20 harness repositories as loop-related.',
+    reportedResults: [
+      'Author-reported, prediction: predictions registered before testing new file counts or sizes matched 60 of 62 outcomes.',
+      'Author-reported, reproduction: six released harnesses were driven into loops at selected settings; four kept looping until timers expired (180 seconds in the pi harness) and two hit limits on agent steps or retries after oversized requests, with one Hermes run sending 132 million input tokens without a result.',
+      'Author-reported, the governor: on held-out settings it stopped all 48 scripted loops, let all 48 control runs finish, and forwarded 86.8% to 99.8% fewer tokens on loops than unguarded runs.',
+      'Author-reported, compaction threshold: with GPT-5-mini in pi, 11 of 40 runs looped until stopped below the reference compaction size and 0 of 40 above it.',
+      'Author-reported, issue study: across 20 harnesses an LLM classified 2,452 of 6,011 issue reports as loop-related, their share more than doubling from 2025Q1 to 2026Q3, and after each of 46 changes to loop limits with at least three weeks of follow-up users reported the targeted loop type.',
+    ],
+    evidence: 'The design isolates harness behaviour by replacing the model with a script, predicts onset from harness code and measured request sizes before testing, and reproduces loops in six released harnesses. Coverage includes 48 loop and 48 control runs for the governor, a threshold sweep of 40 runs per side, a prediction test of 62 outcomes, and an issue study of 6,011 reports across 20 harnesses. The paper is a preprint, arXiv v1 dated 17 December 2026, by four authors with no venue stated on the record and no peer review; results are author-reported and were not replicated here.',
+    limitations: 'Results are author-reported and were not replicated here. The loop is demonstrated with a scripted agent rather than a real model, so how often a language model\'s own behaviour avoids or worsens it is not measured. The governor was validated on scripted loops and controls, not on production traces, and its progress criterion is a heuristic over tool and argument combinations. The issue study relies on an LLM classifier over public issue reports rather than confirmed root causes, and the threshold experiment uses one model and one harness. Contamination and replication are not addressed.',
+    connections: [
+      'Reads against the compaction and context-management work already on the site: self-context-graph-context-management hands compaction decisions to the model with reversible folds, while this paper shows that a harness-side compaction can itself create the failure, so the two locate the risk in different places in the same pipeline.',
+      'Belongs with the reliability and verification line: accepted-programs-discard-needed-state shows a passing suite missing lost state, and here a compaction summary can discard a needed file while the run still looks active, so a visible signal of progress is not proof of progress.',
+      'For engineering practice the rule is concrete: keep enough space after a summary for the next step, track progress by new tool or argument combinations rather than by activity, and treat compaction thresholds as correctness-relevant settings rather than only cost settings.',
+    ],
+    verdict: 'Reasonably established within this study: compaction in coding-agent harnesses can create a self-induced livelock that traps even a deterministic script, its onset was predicted from harness code and measured request sizes in 60 of 62 cases, a progress monitor stopped all 48 scripted loops while letting all 48 controls finish, and lowering the compaction threshold below a reference size eliminated loops in the pi sweep. Not established: that these rates hold for real models, other harnesses or production traces, or that the governor avoids premature stops on genuine slow progress. Still open: whether model-driven behaviour changes the onset, and whether compaction can be made safe by construction rather than by monitoring.',
+  },
+  {
     slug: 'history-aware-scope-constrained-skill-evolution',
     title: 'A history-aware, scope-constrained skill evolution raised resolution rates on SWE-bench Verified and Pro.',
     subtitle: 'Representing reusable knowledge as skills and evolving it against its own history and repository scope beats accumulation-based self-evolution on SWE-bench Verified and Pro.',
